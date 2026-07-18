@@ -1,0 +1,15 @@
+{
+  "name": "agentcert-continuous-assurance-canary",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node demo-server.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.60.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
