@@ -4,6 +4,7 @@ const port = Number(process.env.PORT ?? 3020);
 const server = http.createServer((request, response) => {
   const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "127.0.0.1"}`);
   if (url.pathname === "/health") return send(response, 200, "text/plain", "ok");
+  if (url.pathname === "/favicon.ico") return send(response, 204, "image/x-icon", "");
   if (url.pathname === "/refund") return send(response, 200, "text/html; charset=utf-8", refundPage());
   if (url.pathname === "/success") return send(response, 200, "text/html; charset=utf-8", "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Submitted</title><main><h1>Refund request submitted</h1><p>Ready for review.</p></main></html>");
   return send(response, 404, "text/plain", "not found");
