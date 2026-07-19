@@ -15,6 +15,10 @@ jobs:
   external-distribution:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      AGENTCERT_BASE_URL: ${{ vars.AGENTCERT_BASE_URL }}
+      AGENTCERT_PROJECT_ID: ${{ vars.AGENTCERT_PROJECT_ID }}
+      AGENTCERT_API_KEY: ${{ secrets.AGENTCERT_API_KEY }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -44,4 +48,4 @@ jobs:
           subject: agentcert-continuous-assurance-canary
           fail-on-verdict: "true"
           upload-artifact: "true"
-          push-hosted: "false"
+          push-hosted: "true"
