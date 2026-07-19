@@ -1,0 +1,70 @@
+name: AgentCert continuous assurance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assurance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AGENTCERT_BASE_URL: https://agentcert.app
+      AGENTCERT_PROJECT_ID: 2f65680f-3a35-4e70-a43c-ae833a433fbf
+      AGENTCERT_API_KEY: ${{ secrets.AGENTCERT_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Kakarottoooo/agentcert/actions/tripwire@v0
+        with:
+          config: tripwire.yml
+          pull-request-config: tripwire.yml
+          release-config: tripwire.yml
+          nightly-config: tripwire.yml
+          push-hosted: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+          assurance-case: fc7ea35a-5ef8-4aa5-822e-1232c95a985e
+          assurance-scope: agentcert.assurance-scope.json
+          assurance-trigger: auto
+          require-current: auto
+          continuous-health-out: .agentcert/latest/continuous-assurance-health.json
+      - name: Assert and publish redacted Hosted health
+        if: ${{ always() && github.event_name != 'pull_request' }}
+        shell: bash
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const source = '.agentcert/latest/continuous-assurance-health.json';
+          if (!fs.existsSync(source)) throw new Error('Generated kit did not produce Hosted continuous assurance health.');
+          const health = JSON.parse(fs.readFileSync(source, 'utf8'));
+          const publicHealth = {
+            schemaVersion: 'agentcert.generated_kit_health.v0.1',
+            healthy: health.healthy === true,
+            status: health.status,
+            checkedAt: health.checkedAt,
+            runStatus: health.run?.status,
+            trigger: health.assurance?.trigger,
+            authoritative: health.assurance?.authoritative === true,
+            timeToFirstCurrentMs: health.assurance?.timeToFirstCurrentMs,
+            evidence: { status: health.evidence?.status, declared: health.evidence?.declared, matched: health.evidence?.matched },
+            diagnostics: Array.isArray(health.diagnostics) ? health.diagnostics.map(({ code }) => ({ code })) : [],
+          };
+          fs.mkdirSync('.agentcert/canary', { recursive: true });
+          fs.writeFileSync('.agentcert/canary/generated-kit-health.json', `${JSON.stringify(publicHealth, null, 2)}\n`);
+          if (!publicHealth.healthy || publicHealth.status !== 'CURRENT' || !publicHealth.authoritative || publicHealth.evidence.status !== 'complete') {
+            throw new Error(`Generated kit Hosted E2E failed: status=${publicHealth.status}, evidence=${publicHealth.evidence.status}, diagnostics=${publicHealth.diagnostics.map((item) => item.code).join(',')}`);
+          }
+          NODE
+      - name: Upload generated-kit public health
+        if: ${{ always() && github.event_name != 'pull_request' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: agentcert-generated-kit-health
+          path: .agentcert/canary/generated-kit-health.json
+          if-no-files-found: error
+          retention-days: 30
