@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node demo-server.mjs"
+    "start": "node demo-server.mjs",
+    "test": "node --test verify-public-health.test.mjs",
+    "verify:hosted": "node verify-public-health.mjs"
   },
   "dependencies": {
     "playwright": "1.60.0"
