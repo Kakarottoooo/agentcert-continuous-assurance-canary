@@ -21,6 +21,21 @@ jobs:
       AGENTCERT_API_KEY: ${{ secrets.AGENTCERT_API_KEY }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start deterministic fixture
+        shell: bash
+        run: |
+          npm start > fixture.log 2>&1 &
+          for attempt in {1..30}; do
+            curl --fail --silent http://127.0.0.1:3020/health && exit 0
+            sleep 1
+          done
+          cat fixture.log
+          exit 1
       - uses: Kakarottoooo/agentcert/actions/tripwire@v0
         with:
           config: tripwire.yml
