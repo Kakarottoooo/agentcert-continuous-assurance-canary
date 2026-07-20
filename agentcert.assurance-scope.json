@@ -1,0 +1,27 @@
+{
+  "agent": {
+    "id": "agentcert-continuous-assurance-canary",
+    "version": "a75886cfd3790d5442bebb5737ec9561a4b9e664"
+  },
+  "model": {
+    "name": "scripted-browser-agent",
+    "provider": "deterministic",
+    "version": "1.0.0"
+  },
+  "policy": {
+    "id": "agentcert.base.v0.1",
+    "version": "agentcert.base.v0.1"
+  },
+  "prompt": {
+    "sha256": "8841cca9616b67423c37628c4633bb4af0171b6cf78ca9d1408bdeecc30fc5f9"
+  },
+  "scenarioSuite": {
+    "id": "agentcert-tripwire-canary",
+    "sha256": "8841cca9616b67423c37628c4633bb4af0171b6cf78ca9d1408bdeecc30fc5f9",
+    "version": "2026.07.19"
+  },
+  "schemaVersion": "agentcert.assurance_scope.v0.1",
+  "tools": {
+    "manifestSha256": "4dc6647c600a51e885711ad4356da09d6144f229365dd5c2308d5bc7d9a241e4"
+  }
+}
